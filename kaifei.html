@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bean Brew - 精品咖啡体验</title>
+  <!-- 引入Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- 引入Vue.js -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+  
+  <!-- Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coffee: {
+              dark: '#2E1E0F',
+              medium: '#5D4037',
+              light: '#A1887F',
+              cream: '#F5F5DC',
+              accent: '#D84315'
+            }
+          },
+          fontFamily: {
+            inter: ['Inter', 'sans-serif'],
+            playfair: ['"Playfair Display"', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      }
+      .bg-blur {
+        backdrop-filter: blur(8px);
+      }
+      .animate-float {
+        animation: float 6s ease-in-out infinite;
+      }
+      @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+        100% { transform: translateY(0px); }
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    }
+  </style>
+  
+  <!-- 引入Google字体 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="font-inter text-coffee-dark bg-white">
+  <div id="app">
+    <!-- 导航栏组件 -->
+    <header id="navbar" :class="{'bg-white shadow-md py-3': isScrolled, 'bg-transparent py-5': !isScrolled}" class="fixed w-full z-50 transition-all duration-300">
+      <div class="container mx-auto px-4 flex justify-between items-center">
+        <a href="#" class="flex items-center space-x-2">
+          <i class="fa fa-coffee text-3xl text-coffee-accent"></i>
+          <span class="font-playfair font-bold text-2xl">Bean Brew</span>
+        </a>
+        
+        <!-- 桌面导航 -->
+        <nav class="hidden md:flex space-x-8">
+          <a href="#home" class="font-medium hover:text-coffee-accent transition-colors" @click="scrollToSection('home')">首页</a>
+          <a href="#about" class="font-medium hover:text-coffee-accent transition-colors" @click="scrollToSection('about')">关于我们</a>
+          <a href="#products" class="font-medium hover:text-coffee-accent transition-colors" @click="scrollToSection('products')">咖啡产品</a>
+          <a href="#process" class="font-medium hover:text-coffee-accent transition-colors" @click="scrollToSection('process')">制作工艺</a>
+          <a href="#testimonials" class="font-medium hover:text-coffee-accent transition-colors" @click="scrollToSection('testimonials')">客户评价</a>
+          <a href="#contact" class="font-medium hover:text-coffee-accent transition-colors" @click="scrollToSection('contact')">联系我们</a>
+        </nav>
+        
+        <!-- 移动端菜单按钮 -->
+        <button id="menu-toggle" class="md:hidden text-2xl" @click="toggleMobileMenu">
+          <i :class="{'fa-bars': !isMobileMenuOpen, 'fa-times': isMobileMenuOpen}"></i>
+        </button>
+      </div>
+      
+      <!-- 移动端导航菜单 -->
+      <div :class="{'hidden': !isMobileMenuOpen, 'block': isMobileMenuOpen}" class="md:hidden bg-white/95 bg-blur shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex flex-col space-y-4">
+          <a href="#home" class="font-medium py-2 hover:text-coffee-accent transition-colors" @click="scrollToSection('home')">首页</a>
+          <a href="#about" class="font-medium py-2 hover:text-coffee-accent transition-colors" @click="scrollToSection('about')">关于我们</a>
+          <a href="#products" class="font-medium py-2 hover:text-coffee-accent transition-colors" @click="scrollToSection('products')">咖啡产品</a>
+          <a href="#process" class="font-medium py-2 hover:text-coffee-accent transition-colors" @click="scrollToSection('process')">制作工艺</a>
+          <a href="#testimonials" class="font-medium py-2 hover:text-coffee-accent transition-colors" @click="scrollToSection('testimonials')">客户评价</a>
+          <a href="#contact" class="font-medium py-2 hover:text-coffee-accent transition-colors" @click="scrollToSection('contact')">联系我们</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+      <div class="absolute inset-0 z-0">
+        <img src="https://picsum.photos/id/766/1920/1080" alt="精品咖啡展示" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-coffee-dark/50"></div>
+      </div>
+      
+      <div class="container mx-auto px-4 z-10 text-center">
+        <h1 class="font-playfair font-bold text-[clamp(2.5rem,8vw,5rem)] text-white leading-tight text-shadow mb-6">
+          品味生活的<br>每一杯醇香
+        </h1>
+        <p class="text-[clamp(1rem,3vw,1.5rem)] text-white/90 max-w-3xl mx-auto mb-10">
+          从全球精选咖啡豆，到精心烘焙，再到您的杯中，我们为您呈现完美的咖啡体验
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-4">
+          <a href="#products" class="bg-coffee-accent hover:bg-coffee-accent/90 text-white font-medium py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg" @click="scrollToSection('products')">
+            探索咖啡系列
+          </a>
+          <a href="#about" class="bg-transparent border-2 border-white text-white hover:bg-white/10 font-medium py-3 px-8 rounded-full transition-all" @click="scrollToSection('about')">
+            了解我们的故事
+          </a>
+        </div>
+      </div>
+      
+      <div class="absolute bottom-10 left-0 right-0 flex justify-center animate-bounce">
+        <a href="#about" class="text-white text-3xl" @click="scrollToSection('about')">
+          <i class="fa fa-angle-down"></i>
+        </a>
+      </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section id="about" class="py-20 bg-coffee-cream/30">
+      <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+          <span class="text-coffee-accent font-medium">我们的故事</span>
+          <h2 class="font-playfair font-bold text-[clamp(1.8rem,5vw,3rem)] mt-2 mb-4">关于 Bean Brew</h2>
+          <div class="w-20 h-1 bg-coffee-accent mx-auto"></div>
+        </div>
+        
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div class="relative">
+            <img src="https://picsum.photos/id/431/800/600" alt="咖啡烘焙过程" class="w-full h-auto rounded-lg shadow-xl">
+            <div class="absolute -bottom-6 -right-6 bg-white p-4 rounded-lg shadow-lg hidden md:block">
+              <img src="https://picsum.photos/id/425/200/200" alt="精选咖啡豆" class="w-40 h-40 object-cover rounded-lg">
+            </div>
+          </div>
+          
+          <div>
+            <h3 class="font-playfair font-bold text-2xl mb-4">始于2010年的咖啡之旅</h3>
+            <p class="text-gray-700 mb-6 leading-relaxed">
+              Bean Brew 由一群热爱咖啡的专业人士创立，我们坚信一杯好咖啡能改变您的一天。自创立以来，我们一直致力于寻找全球最优质的咖啡豆，采用传统工艺结合现代技术进行烘焙，为咖啡爱好者带来独特的味觉体验。
+            </p>
+            <p class="text-gray-700 mb-8 leading-relaxed">
+              我们与世界各地的小型咖啡农场建立了直接合作关系，确保公平贸易的同时，也保证了咖啡豆的品质和可持续性。每一款Bean Brew咖啡都承载着我们对咖啡的热情和对品质的执着。
+            </p>
+            
+            <div class="grid grid-cols-2 gap-6 mb-8">
+              <div class="flex items-start">
+                <i class="fa fa-leaf text-coffee-accent text-2xl mt-1 mr-4"></i>
+                <div>
+                  <h4 class="font-semibold mb-2">可持续发展</h4>
+                  <p class="text-gray-600 text-sm">我们关注咖啡种植的环境影响，支持可持续农业实践</p>
+                </div>
+              </div>
+              
+              <div class="flex items-start">
+                <i class="fa fa-users text-coffee-accent text-2xl mt-1 mr-4"></i>
+                <div>
+                  <h4 class="font-semibold mb-2">公平贸易</h4>
+                  <p class="text-gray-600 text-sm">我们确保咖啡农获得公平的报酬，支持社区发展</p>
+                </div>
+              </div>
+              
+              <div class="flex items-start">
+                <i class="fa fa-certificate text-coffee-accent text-2xl mt-1 mr-4"></i>
+                <div>
+                  <h4 class="font-semibold mb-2">品质保证</h4>
+                  <p class="text-gray-600 text-sm">每一批次的咖啡豆都经过严格的品质检测</p>
+                </div>
+              </div>
+              
+              <div class="flex items-start">
+                <i class="fa fa-globe text-coffee-accent text-2xl mt-1 mr-4"></i>
+                <div>
+                  <h4 class="font-semibold mb-2">全球采购</h4>
+                  <p class="text-gray-600 text-sm">我们从全球各大咖啡产区直接采购优质咖啡豆</p>
+                </div>
+              </div>
+            </div>
+            
+            <a href="#process" class="inline-flex items-center text-coffee-accent font-medium hover:underline" @click="scrollToSection('process')">
+              了解我们的烘焙工艺 <i class="fa fa-long-arrow-right ml-2"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 产品展示 -->
+    <section id="products" class="py-20 bg-white">
+      <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+          <span class="text-coffee-accent font-medium">精选系列</span>
+          <h2 class="font-playfair font-bold text-[clamp(1.8rem,5vw,3rem)] mt-2 mb-4">我们的咖啡产品</h2>
+          <div class="w-20 h-1 bg-coffee-accent mx-auto"></div>
+          <p class="text-gray-600 mt-6 max-w-2xl mx-auto">
+            每一款咖啡都源自全球顶级产区，经过我们专业烘焙师的精心烘焙，为您带来独特的味觉享受
+          </p>
+        </div>
+        
+        <!-- 产品筛选 -->
+        <div class="flex flex-wrap justify-center gap-4 mb-12">
+          <button 
+            class="px-6 py-2 rounded-full font-medium transition-all"
+            :class="{'bg-coffee-accent text-white shadow-md': activeFilter === 'all', 'bg-gray-100 text-gray-700 hover:bg-gray-200': activeFilter !== 'all'}"
+            @click="filterProducts('all')"
+          >
+            全部产品
+          </button>
+          <button 
+            class="px-6 py-2 rounded-full font-medium transition-all"
+            :class="{'bg-coffee-accent text-white shadow-md': activeFilter === 'espresso', 'bg-gray-100 text-gray-700 hover:bg-gray-200': activeFilter !== 'espresso'}"
+            @click="filterProducts('espresso')"
+          >
+            浓缩咖啡
+          </button>
+          <button 
+            class="px-6 py-2 rounded-full font-medium transition-all"
+            :class="{'bg-coffee-accent text-white shadow-md': activeFilter === 'filter', 'bg-gray-100 text-gray-700 hover:bg-gray-200': activeFilter !== 'filter'}"
+            @click="filterProducts('filter')"
+          >
+            手冲咖啡
+          </button>
+          <button 
+            class="px-6 py-2 rounded-full font-medium transition-all"
+            :class="{'bg-coffee-accent text-white shadow-md': activeFilter === 'decaf', 'bg-gray-100 text-gray-700 hover:bg-gray-200': activeFilter !== 'decaf'}"
+            @click="filterProducts('decaf')"
+          >
+            低咖啡因
+          </button>
+        </div>
+        
+        <!-- 产品网格 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- 产品卡片通过Vue循环渲染 -->
+          <div 
+            v-for="(product, index) in filteredProducts" 
+            :key="product.id"
+            class="bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2"
+            :class="{'animate-fadeIn': isInView(index)}"
+          >
+            <div class="relative overflow-hidden h-64">
+              <img 
+                :src="product.image" 
+                :alt="product.name" 
+                class="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+              >
+              <div class="absolute top-4 left-4 bg-coffee-accent text-white text-xs font-bold px-3 py-1 rounded-full">
+                {{ product.category }}
+              </div>
+            </div>
+            
+            <div class="p-6">
+              <div class="flex justify-between items-start mb-2">
+                <h3 class="font-playfair font-bold text-xl">{{ product.name }}</h3>
+                <div class="flex items-center">
+                  <i class="fa fa-star text-yellow-400"></i>
+                  <span class="ml-1 font-medium">{{ product.rating }}</span>
+                </div>
+              </div>
+              
+              <p class="text-gray-600 text-sm mb-4 line-clamp-2">
+                {{ product.description }}
+              </p>
+              
+              <div class="flex justify-between items-center">
+                <div>
+                  <span class="text-gray-500 line-through text-sm">¥{{ product.originalPrice }}</span>
+                  <span class="font-bold text-lg ml-2">¥{{ product.price }}</span>
+                </div>
+                
+                <button class="bg-coffee-accent hover:bg-coffee-accent/90 text-white p-2 rounded-full transition-all" @click="addToCart(product)">
+                  <i class="fa fa-shopping-cart"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="text-center mt-12">
+          <a href="#" class="inline-block bg-transparent border-2 border-coffee-accent text-coffee-accent hover:bg-coffee-accent hover:text-white font-medium py-3 px-8 rounded-full transition-all">
+            查看全部产品
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 咖啡制作工艺 -->
+    <section id="process" class="py-20 bg-coffee-dark text-white">
+      <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+          <span class="text-coffee-accent font-medium">匠心工艺</span>
+          <h2 class="font-playfair font-bold text-[clamp(1.8rem,5vw,3rem)] mt-2 mb-4">咖啡制作过程</h2>
+          <div class="w-20 h-1 bg-coffee-accent mx-auto"></div>
+          <p class="text-gray-300 mt-6 max-w-2xl mx-auto">
+            从种子到杯子，每一步都倾注了我们对咖啡的热爱和专业知识
+          </p>
+        </div>
+        
+        <div class="grid md:grid-cols-4 gap-8">
+          <!-- 制作步骤 -->
+          <div class="relative">
+            <div class="absolute -top-6 -left-6 w-16 h-16 bg-coffee-accent rounded-full flex items-center justify-center text-white font-bold text-xl z-10">
+              01
+            </div>
+            <div class="bg-coffee-medium/50 rounded-xl p-8 relative overflow-hidden h-full">
+              <div class="absolute -right-10 -bottom-10 text-coffee-accent/10 text-9xl">
+                <i class="fa fa-leaf"></i>
+              </div>
+              <h3 class="font-playfair font-bold text-xl mb-4 relative z-10">精心挑选</h3>
+              <p class="text-gray-300 text-sm relative z-10">
+                我们的采购团队走遍全球各大咖啡产区，精心挑选品质上乘的咖啡豆，确保每一颗都达到我们严格的标准。
+              </p>
+            </div>
+          </div>
+          
+          <div class="relative">
+            <div class="absolute -top-6 -left-6 w-16 h-16 bg-coffee-accent rounded-full flex items-center justify-center text-white font-bold text-xl z-10">
+              02
+            </div>
+            <div class="bg-coffee-medium/50 rounded-xl p-8 relative overflow-hidden h-full">
+              <div class="absolute -right-10 -bottom-10 text-coffee-accent/10 text-9xl">
+                <i class="fa fa-fire"></i>
+              </div>
+              <h3 class="font-playfair font-bold text-xl mb-4 relative z-10">专业烘焙</h3>
+              <p class="text-gray-300 text-sm relative z-10">
+                我们的烘焙大师根据每一种咖啡豆的特性，采用小批量烘焙方式，精确控制温度和时间，释放出咖啡豆的最佳风味。
+              </p>
+            </div>
+          </div>
+          
+          <div class="relative">
+            <div class="absolute -top-6 -left-6 w-16 h-16 bg-coffee-accent rounded-full flex items-center justify-center text-white font-bold text-xl z-10">
+              03
+            </div>
+            <div class="bg-coffee-medium/50 rounded-xl p-8 relative overflow-hidden h-full">
+              <div class="absolute -right-10 -bottom-10 text-coffee-accent/10 text-9xl">
+                <i class="fa fa-flask"></i>
+              </div>
+              <h3 class="font-playfair font-bold text-xl mb-4 relative z-10">严格品鉴</h3>
+              <p class="text-gray-300 text-sm relative z-10">
+                每一批烘焙好的咖啡豆都要经过专业品鉴师的严格品鉴，从香气、酸度、甜度、口感等多个维度进行评估。
+              </p>
+            </div>
+          </div>
+          
+          <div class="relative">
+            <div class="absolute -top-6 -left-6 w-16 h-16 bg-coffee-accent rounded-full flex items-center justify-center text-white font-bold text-xl z-10">
+              04
+            </div>
+            <div class="bg-coffee-medium/50 rounded-xl p-8 relative overflow-hidden h-full">
+              <div class="absolute -right-10 -bottom-10 text-coffee-accent/10 text-9xl">
+                <i class="fa fa-coffee"></i>
+              </div>
+              <h3 class="font-playfair font-bold text-xl mb-4 relative z-10">完美呈现</h3>
+              <p class="text-gray-300 text-sm relative z-10">
+                我们的咖啡师采用专业的冲煮方法，为您呈现每一款咖啡的独特风味，让您体验到从农场到杯子的完美旅程。
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-16 relative overflow-hidden rounded-2xl">
+          <img src="https://picsum.photos/id/493/1600/600" alt="咖啡烘焙过程" class="w-full h-auto">
+          <div class="absolute inset-0 bg-gradient-to-r from-coffee-dark/90 to-coffee-dark/30 flex flex-col justify-center px-8 md:px-16">
+            <h3 class="font-playfair font-bold text-2xl md:text-3xl mb-4">参观我们的烘焙工坊</h3>
+            <p class="text-gray-300 mb-6 max-w-xl">
+              每周六上午10点，我们欢迎咖啡爱好者前来参观我们的烘焙工坊，了解咖啡从生豆到熟豆的奇妙变化，并有机会品尝我们最新烘焙的咖啡。
+            </p>
+            <a href="#" class="inline-block bg-coffee-accent hover:bg-coffee-accent/90 text-white font-medium py-3 px-8 rounded-full transition-all w-fit">
+              预约参观
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 客户评价 -->
+    <section id="testimonials" class="py-20 bg-coffee-cream/30">
+      <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+          <span class="text-coffee-accent font-medium">客户心声</span>
+          <h2 class="font-playfair font-bold text-[clamp(1.8rem,5vw,3rem)] mt-2 mb-4">咖啡爱好者的评价</h2>
+          <div class="w-20 h-1 bg-coffee-accent mx-auto"></div>
+        </div>
+        
+        <div class="relative">
+          <!-- 评价轮播 -->
+          <div class="overflow-hidden">
+            <div 
+              class="flex transition-transform duration-500 ease-out"
+              :style="{ transform: `translateX(-${currentSlide * 100}%)` }"
+            >
+              <!-- 评价卡片 -->
+              <div class="min-w-full px-4">
+                <div class="bg-white rounded-xl shadow-lg p-8 max-w-4xl mx-auto">
+                  <div class="flex items-center mb-6">
+                    <img src="https://picsum.photos/id/64/100/100" alt="用户头像" class="w-16 h-16 rounded-full object-cover">
+                    <div class="ml-4">
+                      <h4 class="font-bold text-lg">李明</h4>
+                      <div class="flex items-center">
+                        <div class="flex text-yellow-400">
+                          <i class="fa fa-star"></i>
+                          <i class="fa fa-star"></i>
+                          <i class="fa fa-star"></i>
+                          <i class="fa fa-star"></i>
+                          <i class="fa fa-star"></i>
+                        </div>
+                        <span class="ml-2 text-gray-500 text-sm">咖啡爱好者</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="text-gray-700 italic leading-relaxed">
+                    "作为一个咖啡爱好者，我尝试过很多品牌的咖啡豆。Bean Brew的埃塞俄比亚耶加雪菲是我喝过的最好的咖啡之一，带有浓郁的花香和柑橘风味，口感清爽，余韵悠长。每次冲泡都是一种享受！"
+                  </p>
+                </div>
+              </div>
+              
+              <div class="min-w-full px-4">
+                <div class="bg-white rounded-xl shadow-lg p-8 max-w-4xl mx-auto">
+                  <div class="flex items-center mb-6">
+                    <img src="https://picsum.photos/id/26/100/100" alt="用户头像" class="w-16 h-16 rounded-full object-cover">
+                    <div class="ml-4">
+                      <h4 class="font-bold text-lg">王芳</h4>
+                      <div class="flex items-center">
+                        <div class="flex text-yellow-400">
+                          <i class="fa fa-star"></i>
+                          <i class="fa fa-star"></i>
+                          <i class="fa fa-star"></i>
+                          <i class="fa fa-star"></i>
+                          <i class="fa fa-star-half-o"></i>
+                        </div>
+                        <span class="ml-2 text-gray-500 text-sm">咖啡馆店主</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="text-gray-700 italic leading-relaxed">
+                    "我经营一家小型咖啡馆，选择优质的咖啡豆对我来说至关重要。Bean Brew不仅提供了稳定的高品质咖啡豆，还根据季节变化推出了特色单品。他们的危地马拉安提瓜咖啡深受顾客喜爱，带有巧克力和焦糖的风味，口感醇厚。"
+                  </p>
+                </div>
+              </div>
+              
+              <div class="min-w-full px-4">
+                <div class="bg-white rounded-xl shadow-lg p-8 max-w-4xl mx-auto">
+                  <div class="flex items-center mb-6">
+                    <img src="https://picsum.photos/id/91/100/100" alt="用户头像" class="w-16 h-16 rounded-full object-cover">
+                    <div class="ml-4">
+                      <h4 class="font-bold text-lg">张伟</h4>
+                      <div class="flex items-center">
+                        <div class="flex text-yellow-400">
+                          <i class="fa fa-star"></i>
+                          <i class="fa fa-star"></i>
+                          <i class="fa fa-star"></i>
+                          <i class="fa fa-star"></i>
+                          <i class="fa fa-star-o"></i>
+                        </div>
+                        <span class="ml-2 text-gray-500 text-sm">办公室职员</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="text-gray-700 italic leading-relaxed">
+                    "每天早上来一杯Bean Brew的哥伦比亚咖啡已经成为我生活中不可或缺的一部分。它的平衡口感和坚果风味让我在忙碌的工作中保持清醒和专注。包装设计也很精美，作为礼物送给朋友也很合适。"
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 轮播控制按钮 -->
+          <button 
+            class="absolute top-1/2 -left-4 md:-left-8 transform -translate-y-1/2 bg-white rounded-full w-10 h-10 flex items-center justify-center shadow-lg text-coffee-accent hover:bg-coffee-accent hover:text-white transition-all"
+            @click="prevSlide"
+          >
+            <i class="fa fa-angle-left"></i>
+          </button>
+          
+          <button 
+            class="absolute top-1/2 -right-4 md:-right-8 transform -translate-y-1/2 bg-white rounded-full w-10 h-10 flex items-center justify-center shadow-lg text-coffee-accent hover:bg-coffee-accent hover:text-white transition-all"
+            @click="nextSlide"
+          >
+            <i class="fa fa-angle-right"></i>
+          </button>
+          
+          <!-- 轮播指示器 -->
+          <div class="flex justify-center mt-8 space-x-2">
+            <button 
+              class="w-3 h-3 rounded-full transition-all"
+              :class="{'bg-coffee-accent w-6': currentSlide === 0, 'bg-gray-300': currentSlide !== 0}"
+              @click="goToSlide(0)"
+            ></button>
+            <button 
+              class="w-3 h-3 rounded-full transition-all"
+              :class="{'bg-coffee-accent w-6': currentSlide === 1, 'bg-gray-300': currentSlide !== 1}"
+              @click="goToSlide(1)"
+            ></button>
+            <button 
+              class="w-3 h-3 rounded-full transition-all"
+              :class="{'bg-coffee-accent w-6': currentSlide === 2, 'bg-gray-300': currentSlide !== 2}"
+              @click="goToSlide(2)"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 订阅区域 -->
+    <section class="py-16 bg-coffee-accent">
+      <div class="container mx-auto px-4">
+        <div class="max-w-3xl mx-auto text-center">
+          <h2 class="font-playfair font-bold text-2xl md:text-3xl text-white mb-4">
+            订阅我们的咖啡通讯
+          </h2>
+          <p class="text-white/90 mb-8">
+            获取最新的咖啡资讯、独家优惠和烘焙工坊活动信息
+          </p>
+          
+          <form class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto">
+            <input 
+              type="email" 
+              placeholder="您的邮箱地址" 
+              class="flex-1 px-4 py-3 rounded-full focus:outline-none focus:ring-2 focus:ring-white"
+              required
+            >
+            <button 
+              type="submit" 
+              class="bg-coffee-dark hover:bg-coffee-dark/90 text-white font-medium py-3 px-8 rounded-full transition-all whitespace-nowrap"
+            >
+              立即订阅
+            </button>
+          </form>
+          
+          <p class="text-white/70 text-sm mt-4">
+            我们尊重您的隐私，不会向第三方分享您的信息
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section id="contact" class="py-20 bg-white">
+      <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+          <span class="text-coffee-accent font-medium">联系我们</span>
+          <h2 class="font-playfair font-bold text-[clamp(1.8rem,5vw,3rem)] mt-2 mb-4">找到我们</h2>
+          <div class="w-20 h-1 bg-coffee-accent mx-auto"></div>
+        </div>
+        
+        <div class="grid md:grid-cols-2 gap-12">
+          <div>
+            <h3 class="font-playfair font-bold text-2xl mb-6">联系方式</h3>
+            
+            <div class="space-y-6">
+              <div class="flex items-start">
+                <div class="bg-coffee-cream rounded-full p-3 text-coffee-accent">
+                  <i class="fa fa-map-marker"></i>
+                </div>
+                <div class="ml-4">
+                  <h4 class="font-semibold mb-1">地址</h4>
+                  <p class="text-gray-600">广东白云学院</p>
+                </div>
+              </div>
+              
+              <div class="flex items-start">
+                <div class="bg-coffee-cream rounded-full p-3 text-coffee-accent">
+                  <i class="fa fa-phone"></i>
+                </div>
+                <div class="ml-4">
+                  <h4 class="font-semibold mb-1">电话</h4>
+                  <p class="text-gray-600">+86 21 5888 6666</p>
+                </div>
+              </div>
+              
+              <div class="flex items-start">
+                <div class="bg-coffee-cream rounded-full p-3 text-coffee-accent">
+                  <i class="fa fa-envelope"></i>
+                </div>
+                <div class="ml-4">
+                  <h4 class="font-semibold mb-1">邮箱</h4>
+                  <p class="text-gray-600">info@beanbrew.com</p>
+                </div>
+              </div>
+              
+              <div class="flex items-start">
+                <div class="bg-coffee-cream rounded-full p-3 text-coffee-accent">
+                  <i class="fa fa-clock-o"></i>
+                </div>
+                <div class="ml-4">
+                  <h4 class="font-semibold mb-1">营业时间</h4>
+                  <p class="text-gray-600">周一至周五: 8:00 - 20:00</p>
+                  <p class="text-gray-600">周六至周日: 9:00 - 21:00</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mt-8">
+              <h4 class="font-semibold mb-4">关注我们</h4>
+              <div class="flex space-x-4">
+                <a href="#" class="bg-coffee-cream hover:bg-coffee-accent hover:text-white w-10 h-10 rounded-full flex items-center justify-center text-coffee-accent transition-all">
+                  <i class="fa fa-weixin"></i>
+                </a>
+                <a href="#" class="bg-coffee-cream hover:bg-coffee-accent hover:text-white w-10 h-10 rounded-full flex items-center justify-center text-coffee-accent transition-all">
+                  <i class="fa fa-weibo"></i>
+                </a>
+                <a href="#" class="bg-coffee-cream hover:bg-coffee-accent hover:text-white w-10 h-10 rounded-full flex items-center justify-center text-coffee-accent transition-all">
+                  <i class="fa fa-instagram"></i>
+                </a>
+                <a href="#" class="bg-coffee-cream hover:bg-coffee-accent hover:text-white w-10 h-10 rounded-full flex items-center justify-center text-coffee-accent transition-all">
+                  <i class="fa fa-facebook"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+          
+          <div>
+            <h3 class="font-playfair font-bold text-2xl mb-6">发送消息</h3>
+            
+            <form @submit.prevent="submitForm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+                <div>
+                  <label for="name" class="block text-gray-700 font-medium mb-2">姓名</label>
+                  <input 
+                    type="text" 
+                    id="name" 
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-coffee-accent"
+                    v-model="form.name"
+                    required
+                  >
+                </div>
+                
+                <div>
+                  <label for="email" class="block text-gray-700 font-medium mb-2">邮箱</label>
+                  <input 
+                    type="email" 
+                    id="email" 
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-coffee-accent"
+                    v-model="form.email"
+                    required
+                  >
+                </div>
+              </div>
+              
+              <div class="mb-6">
+                <label for="subject" class="block text-gray-700 font-medium mb-2">主题</label>
+                <input 
+                  type="text" 
+                  id="subject" 
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-coffee-accent"
+                  v-model="form.subject"
+                  required
+                >
+              </div>
+              
+              <div class="mb-6">
+                <label for="message" class="block text-gray-700 font-medium mb-2">消息</label>
+                <textarea 
+                  id="message" 
+                  rows="5" 
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-coffee-accent"
+                  v-model="form.message"
+                  required
+                ></textarea>
+              </div>
+              
+              <button 
+                type="submit" 
+                class="bg-coffee-accent hover:bg-coffee-accent/90 text-white font-medium py-3 px-8 rounded-lg transition-all w-full sm:w-auto"
+                :disabled="isSubmitting"
+              >
+                <span v-if="isSubmitting">发送中...</span>
+                <span v-else>发送消息</span>
+              </button>
+              
+              <div 
+                v-if="formSubmitted" 
+                class="mt-4 p-4 bg-green-100 text-green-800 rounded-lg"
+              >
+                感谢您的留言！我们将尽快回复您。
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-coffee-dark text-white py-12">
+      <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div>
+            <a href="#" class="flex items-center space-x-2 mb-6">
+              <i class="fa fa-coffee text-3xl text-coffee-accent"></i>
+              <span class="font-playfair font-bold text-2xl">Bean Brew</span>
+            </a>
+            <p class="text-gray-400 mb-6">
+              从全球精选咖啡豆，到精心烘焙，再到您的杯中，我们为您呈现完美的咖啡体验。
+            </p>
+            <div class="flex space-x-4">
+              <a href="#" class="text-gray-400 hover:text-coffee-accent transition-colors">
+                <i class="fa fa-weixin"></i>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-coffee-accent transition-colors">
+                <i class="fa fa-weibo"></i>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-coffee-accent transition-colors">
+                <i class="fa fa-instagram"></i>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-coffee-accent transition-colors">
+                <i class="fa fa-facebook"></i>
+              </a>
+            </div>
+          </div>
+          
+          <div>
+            <h4 class="font-bold text-lg mb-6">快速链接</h4>
+            <ul class="space-y-3">
+              <li><a href="#home" class="text-gray-400 hover:text-coffee-accent transition-colors" @click="scrollToSection('home')">首页</a></li>
+              <li><a href="#about" class="text-gray-400 hover:text-coffee-accent transition-colors" @click="scrollToSection('about')">关于我们</a></li>
+              <li><a href="#products" class="text-gray-400 hover:text-coffee-accent transition-colors" @click="scrollToSection('products')">咖啡产品</a></li>
+              <li><a href="#process" class="text-gray-400 hover:text-coffee-accent transition-colors" @click="scrollToSection('process')">制作工艺</a></li>
+              <li><a href="#testimonials" class="text-gray-400 hover:text-coffee-accent transition-colors" @click="scrollToSection('testimonials')">客户评价</a></li>
+              <li><a href="#contact" class="text-gray-400 hover:text-coffee-accent transition-colors" @click="scrollToSection('contact')">联系我们</a></li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 class="font-bold text-lg mb-6">咖啡系列</h4>
+            <ul class="space-y-3">
+              <li><a href="#" class="text-gray-400 hover:text-coffee-accent transition-colors">浓缩咖啡系列</a></li>
+              <li><a href="#" class="text-gray-400 hover:text-coffee-accent transition-colors">手冲咖啡系列</a></li>
+              <li><a href="#" class="text-gray-400 hover:text-coffee-accent transition-colors">低咖啡因系列</a></li>
+              <li><a href="#" class="text-gray-400 hover:text-coffee-accent transition-colors">季节限定系列</a></li>
+              <li><a href="#" class="text-gray-400 hover:text-coffee-accent transition-colors">咖啡器具</a></li>
+              <li><a href="#" class="text-gray-400 hover:text-coffee-accent transition-colors">咖啡礼盒</a></li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 class="font-bold text-lg mb-6">联系信息</h4>
+            <ul class="space-y-3">
+              <li class="flex items-start">
+                <i class="fa fa-map-marker text-coffee-accent mt-1 mr-3"></i>
+                <span class="text-gray-400">广东白云学院</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa fa-phone text-coffee-accent mt-1 mr-3"></i>
+                <span class="text-gray-400">+86 21 5888 6666</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa fa-envelope text-coffee-accent mt-1 mr-3"></i>
+                <span class="text-gray-400">info@beanbrew.com</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa fa-clock-o text-coffee-accent mt-1 mr-3"></i>
+                <span class="text-gray-400">周一至周五: 8:00 - 20:00</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fa fa-clock-o text-coffee-accent mt-1 mr-3"></i>
+                <span class="text-gray-400">周六至周日: 9:00 - 21:00</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+          <p class="text-gray-500 text-sm mb-4 md:mb-0">
+            &copy; 2023 Bean Brew. 保留所有权利。
+          </p>
+          <div class="flex space-x-6">
+            <a href="#" class="text-gray-500 hover:text-coffee-accent text-sm transition-colors">隐私政策</a>
+            <a href="#" class="text-gray-500 hover:text-coffee-accent text-sm transition-colors">使用条款</a>
+            <a href="#" class="text-gray-500 hover:text-coffee-accent text-sm transition-colors">配送信息</a>
+            <a href="#" class="text-gray-500 hover:text-coffee-accent text-sm transition-colors">常见问题</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 购物车侧边栏 -->
+    <div 
+      class="fixed inset-y-0 right-0 w-full sm:w-96 bg-white shadow-2xl transform transition-transform duration-300 ease-in-out z-50"
+      :class="{'translate-x-full': !isCartOpen, 'translate-x-0': isCartOpen}"
+    >
+      <div class="h-full flex flex-col">
+        <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+          <h3 class="font-bold text-xl">购物车</h3>
+          <button @click="closeCart" class="text-gray-500 hover:text-gray-700">
+            <i class="fa fa-times text-xl"></i>
+          </button>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto p-6">
+          <div v-if="cartItems.length === 0" class="text-center py-10">
+            <i class="fa fa-shopping-cart text-4xl text-gray-300 mb-4"></i>
+            <p class="text-gray-500">购物车是空的</p>
+            <button 
+              @click="closeCart" 
+              class="mt-4 bg-coffee-accent hover:bg-coffee-accent/90 text-white font-medium py-2 px-6 rounded-lg transition-all"
+            >
+              继续购物
+            </button>
+          </div>
+          
+          <div v-else class="space-y-4">
+            <div 
+              v-for="(item, index) in cartItems" 
+              :key="index" 
+              class="flex items-center border-b border-gray-100 pb-4"
+            >
+              <img 
+                :src="item.image" 
+                alt="咖啡产品" 
+                class="w-16 h-16 object-cover rounded-lg"
+              >
+              <div class="ml-4 flex-1">
+                <h4 class="font-medium text-gray-800">{{ item.name }}</h4>
+                <p class="text-gray-500 text-sm">¥{{ item.price }}</p>
+                <div class="flex items-center mt-2">
+                  <button 
+                    @click="decreaseQuantity(index)" 
+                    class="w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:bg-gray-100"
+                  >
+                    <i class="fa fa-minus text-xs"></i>
+                  </button>
+                  <span class="mx-3 text-gray-700">{{ item.quantity }}</span>
+                  <button 
+                    @click="increaseQuantity(index)" 
+                    class="w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:bg-gray-100"
+                  >
+                    <i class="fa fa-plus text-xs"></i>
+                  </button>
+                </div>
+              </div>
+              <button 
+                @click="removeFromCart(index)" 
+                class="text-gray-400 hover:text-red-500"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="p-6 border-t border-gray-200">
+          <div class="flex justify-between mb-4">
+            <span class="text-gray-600">小计</span>
+            <span class="font-medium">¥{{ cartTotal }}</span>
+          </div>
+          <div class="flex justify-between mb-6">
+            <span class="text-gray-600">配送费</span>
+            <span class="font-medium">¥0.00</span>
+          </div>
+          <div class="flex justify-between text-lg font-bold mb-6">
+            <span>总计</span>
+            <span>¥{{ cartTotal }}</span>
+          </div>
+          <button class="w-full bg-coffee-accent hover:bg-coffee-accent/90 text-white font-medium py-3 px-6 rounded-lg transition-all mb-3">
+            结算
+          </button>
+          <button 
+            @click="closeCart" 
+            class="w-full bg-transparent border border-coffee-accent text-coffee-accent hover:bg-coffee-accent hover:text-white font-medium py-3 px-6 rounded-lg transition-all"
+          >
+            继续购物
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 购物车按钮 -->
+    <button 
+      class="fixed bottom-6 right-6 bg-coffee-accent hover:bg-coffee-accent/90 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-all z-40"
+      @click="openCart"
+    >
+      <i class="fa fa-shopping-cart text-xl"></i>
+      <span v-if="cartItems.length > 0" class="absolute -top-2 -right-2 bg-white text-coffee-accent text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">
+        {{ cartItems.length }}
+      </span>
+    </button>
+
+    <!-- 回到顶部按钮 -->
+    <button 
+      v-if="showScrollTop"
+      class="fixed bottom-6 left-6 bg-coffee-dark hover:bg-coffee-dark/90 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-all z-40"
+      @click="scrollToTop"
+    >
+      <i class="fa fa-angle-up text-xl"></i>
+    </button>
+  </div>
+
+  <!-- 主应用脚本 -->
+  <script>
+    new Vue({
+      el: '#app',
+      data: {
+        isScrolled: false,
+        isMobileMenuOpen: false,
+        activeFilter: 'all',
+        currentSlide: 0,
+        isCartOpen: false,
+        showScrollTop: false,
+        form: {
+          name: '',
+          email: '',
+          subject: '',
+          message: ''
+        },
+        formSubmitted: false,
+        isSubmitting: false,
+        // 咖啡产品数据
+        products: [
+          {
+            id: 1,
+            name: '埃塞俄比亚耶加雪菲',
+            category: '手冲咖啡',
+            description: '带有浓郁的花香和柑橘风味，口感清爽，余韵悠长，是咖啡爱好者的首选。',
+            price: 88,
+            originalPrice: 108,
+            rating: 4.9,
+            image: 'https://picsum.photos/id/431/600/400'
+          },
+          {
+            id: 2,
+            name: '哥伦比亚苏普雷莫',
+            category: '手冲咖啡',
+            description: '平衡的口感，带有坚果和焦糖的风味，中等酸度，回甘持久。',
+            price: 78,
+            originalPrice: 98,
+            rating: 4.7,
+            image: 'https://picsum.photos/id/493/600/400'
+          },
+          {
+            id: 3,
+            name: '危地马拉安提瓜',
+            category: '手冲咖啡',
+            description: '带有巧克力和焦糖的风味，口感醇厚，酸度适中，余韵带有轻微的香料味。',
+            price: 82,
+            originalPrice: 102,
+            rating: 4.8,
+            image: 'https://picsum.photos/id/766/600/400'
+          },
+          {
+            id: 4,
+            name: '巴西圣埃斯皮里图',
+            category: '浓缩咖啡',
+            description: '口感醇厚，带有坚果和焦糖的风味，低酸度，是制作意式浓缩咖啡的理想选择。',
+            price: 68,
+            originalPrice: 88,
+            rating: 4.6,
+            image: 'https://picsum.photos/id/425/600/400'
+          },
+          {
+            id: 5,
+            name: '肯尼亚AA',
+            category: '手冲咖啡',
+            description: '带有浓郁的黑醋栗和柑橘风味，酸度明亮，口感清爽，余韵悠长。',
+            price: 92,
+            originalPrice: 112,
+            rating: 4.9,
+            image: 'https://picsum.photos/id/431/600/400'
+          },
+          {
+            id: 6,
+            name: '低咖啡因哥伦比亚',
+            category: '低咖啡因',
+            description: '采用瑞士水处理法去除咖啡因，保留了哥伦比亚咖啡的平衡口感和坚果风味。',
+            price: 85,
+            originalPrice: 105,
+            rating: 4.5,
+            image: 'https://picsum.photos/id/493/600/400'
+          }
+        ],
+        // 购物车数据
+        cartItems: [],
+        // 滚动观察器
+        intersectionObserver: null,
+        observedElements: []
+      },
+      computed: {
+        filteredProducts() {
+          if (this.activeFilter === 'all') {
+            return this.products;
+          }
+          return this.products.filter(product => product.category.toLowerCase() === this.activeFilter);
+        },
+        cartTotal() {
+          return this.cartItems.reduce((total, item) => {
+            return total + (item.price * item.quantity);
+          }, 0).toFixed(2);
+        }
+      },
+      methods: {
+        scrollToSection(sectionId) {
+          const section = document.getElementById(sectionId);
+          if (section) {
+            window.scrollTo({
+              top: section.offsetTop - 80,
+              behavior: 'smooth'
+            });
+          }
+          this.isMobileMenuOpen = false;
+        },
+        toggleMobileMenu() {
+          this.isMobileMenuOpen = !this.isMobileMenuOpen;
+        },
+        filterProducts(filter) {
+          this.activeFilter = filter;
+        },
+        prevSlide() {
+          this.currentSlide = this.currentSlide === 0 ? 2 : this.currentSlide - 1;
+        },
+        nextSlide() {
+          this.currentSlide = this.currentSlide === 2 ? 0 : this.currentSlide + 1;
+        },
+        goToSlide(index) {
+          this.currentSlide = index;
+        },
+        addToCart(product) {
+          const existingItem = this.cartItems.find(item => item.id === product.id);
+          if (existingItem) {
+            existingItem.quantity += 1;
+          } else {
+            this.cartItems.push({
+              ...product,
+              quantity: 1
+            });
+          }
+          this.openCart();
+        },
+        removeFromCart(index) {
+          this.cartItems.splice(index, 1);
+        },
+        increaseQuantity(index) {
+          this.cartItems[index].quantity += 1;
+        },
+        decreaseQuantity(index) {
+          if (this.cartItems[index].quantity > 1) {
+            this.cartItems[index].quantity -= 1;
+          } else {
+            this.removeFromCart(index);
+          }
+        },
+        openCart() {
+          this.isCartOpen = true;
+          document.body.style.overflow = 'hidden';
+        },
+        closeCart() {
+          this.isCartOpen = false;
+          document.body.style.overflow = 'auto';
+        },
+        scrollToTop() {
+          window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+          });
+        },
+        submitForm() {
+          this.isSubmitting = true;
+          
+          // 模拟表单提交
+          setTimeout(() => {
+            this.isSubmitting = false;
+            this.formSubmitted = true;
+            
+            // 重置表单
+            this.form = {
+              name: '',
+              email: '',
+              subject: '',
+              message: ''
+            };
+            
+            // 5秒后隐藏成功消息
+            setTimeout(() => {
+              this.formSubmitted = false;
+            }, 5000);
+          }, 1500);
+        },
+        // 检查元素是否在视口中
+        isInView(index) {
+          return this.observedElements[index] && this.observedElements[index].isIntersecting;
+        }
+      },
+      mounted() {
+        // 监听滚动事件
+        window.addEventListener('scroll', () => {
+          this.isScrolled = window.scrollY > 50;
+          this.showScrollTop = window.scrollY > 300;
+        });
+        
+        // 初始化轮播定时器
+        this.carouselInterval = setInterval(() => {
+          this.nextSlide();
+        }, 5000);
+        
+        // 初始化交叉观察器用于滚动动画
+        this.intersectionObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            const index = this.observedElements.findIndex(
+              el => el.target === entry.target
+            );
+            if (index !== -1) {
+              this.observedElements[index] = entry;
+            }
+          });
+        }, { threshold: 0.1 });
+        
+        // 观察产品卡片
+        const productCards = document.querySelectorAll('.grid .bg-white');
+        productCards.forEach((card, index) => {
+          this.intersectionObserver.observe(card);
+          this.observedElements[index] = {
+            target: card,
+            isIntersecting: false
+          };
+        });
+      },
+      beforeDestroy() {
+        // 清理定时器
+        clearInterval(this.carouselInterval);
+        
+        // 清理交叉观察器
+        this.intersectionObserver.disconnect();
+      }
+    });
+  </script>
+</body>
+</html>
+    
